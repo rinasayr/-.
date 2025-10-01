@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Финансовый Симулятор - Газпромбанк ТЕХ</title>
+    <style>
+        /* Брендовые цвета Газпромбанк ТЕХ */
+        :root {
+            --black: #000000;
+            --electric: #1919E5;
+            --mint: #58FFFF;
+            --raspberry: #DD41DB;
+            --melissa: #3CFFB9;
+            --sakura: #FF82BE;
+            --cumin: #060698;
+            --violet: #E8E8FF;
+            --lily: #E1E1EE;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, var(--electric), var(--mint));
+            color: white;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 400px;
+            margin: 0 auto;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--mint);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo-text {
+            font-weight: bold;
+            font-size: 16px;
+            margin-left: 10px;
+        }
+        
+        .game-title {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 22px;
+            color: var(--mint);
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: rgba(88, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--melissa);
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        .game-area {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 15px;
+            margin-bottom: 20px;
+            min-height: 200px;
+        }
+        
+        .product-card {
+            background: rgba(221, 65, 219, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-left: 4px solid var(--raspberry);
+        }
+        
+        .product-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--sakura);
+        }
+        
+        .product-desc {
+            font-size: 14px;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+        
+        .product-benefit {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+        
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .btn {
+            background: var(--electric);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            padding: 12px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn:hover {
+            background: var(--cumin);
+            transform: translateY(-2px);
+        }
+        
+        .btn-primary {
+            background: var(--raspberry);
+        }
+        
+        .btn-primary:hover {
+            background: #C130BF;
+        }
+        
+        .progress-bar {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: var(--melissa);
+            width: 30%;
+            border-radius: 5px;
+            transition: width 0.5s;
+        }
+        
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--electric);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            display: none;
+        }
+        
+        .level-indicator {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 14px;
+            color: var(--mint);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+                    <circle cx="15" cy="15" r="12" stroke="#58FFFF" stroke-width="2"/>
+                    <path d="M10 15 L15 10 L20 15 L15 20 Z" fill="#1919E5"/>
+                </svg>
+                <div class="logo-text">ГПБ ТЕХ</div>
+            </div>
+            <div class="level-indicator">Уровень: <span id="level">1</span></div>
+        </div>
+        
+        <h1 class="game-title">ФИНАНСОВЫЙ СИМУЛЯТОР</h1>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value" id="balance">1 000 ₽</div>
+                <div class="stat-label">Баланс</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="income">50 ₽/день</div>
+                <div class="stat-label">Пассивный доход</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="knowledge">10%</div>
+                <div class="stat-label">Финансовая грамотность</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="day">1</div>
+                <div class="stat-label">День</div>
+            </div>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="knowledge-progress"></div>
+        </div>
+        
+        <div class="game-area" id="game-area">
+            <!-- Контент будет добавляться динамически -->
+        </div>
+        
+        <div class="actions">
+            <button class="btn" id="work-btn">Работать</button>
+            <button class="btn" id="products-btn">Продукты</button>
+            <button class="btn" id="learn-btn">Учиться</button>
+            <button class="btn btn-primary" id="next-day-btn">Следующий день</button>
+        </div>
+    </div>
+    
+    <div class="notification" id="notification">
+        Новый финансовый продукт доступен!
+    </div>
+
+    <script>
+        // Игровые данные
+        let gameState = {
+            balance: 1000,
+            income: 50,
+            knowledge: 10,
+            day: 1,
+            level: 1,
+            availableProducts: [
+                {
+                    id: 1,
+                    name: "Накопительный счет",
+                    description: "Сохраняйте деньги и получайте проценты",
+                    cost: 500,
+                    income: 10,
+                    knowledge: 5,
+                    purchased: false
+                },
+                {
+                    id: 2,
+                    name: "Вклад 'Копить'",
+                    description: "Долгосрочные сбережения с повышенной ставкой",
+                    cost: 1000,
+                    income: 25,
+                    knowledge: 10,
+                    purchased: false
+                },
+                {
+                    id: 3,
+                    name: "Инвестиционное страхование жизни",
+                    description: "Защита и инвестиции в одном продукте",
+                    cost: 1500,
+                    income: 40,
+                    knowledge: 15,
+                    purchased: false
+                }
+            ],
+            currentProduct: null
+        };
+
+        // Элементы DOM
+        const balanceEl = document.getElementById('balance');
+        const incomeEl = document.getElementById('income');
+        const knowledgeEl = document.getElementById('knowledge');
+        const dayEl = document.getElementById('day');
+        const levelEl = document.getElementById('level');
+        const knowledgeProgressEl = document.getElementById('knowledge-progress');
+        const gameAreaEl = document.getElementById('game-area');
+        const notificationEl = document.getElementById('notification');
+        
+        // Кнопки действий
+        document.getElementById('work-btn').addEventListener('click', work);
+        document.getElementById('products-btn').addEventListener('click', showProducts);
+        document.getElementById('learn-btn').addEventListener('click', learn);
+        document.getElementById('next-day-btn').addEventListener('click', nextDay);
+        
+        // Инициализация игры
+        function initGame() {
+            updateUI();
+            showWelcomeMessage();
+        }
+        
+        // Обновление интерфейса
+        function updateUI() {
+            balanceEl.textContent = formatMoney(gameState.balance);
+            incomeEl.textContent = `+${gameState.income} ₽/день`;
+            knowledgeEl.textContent = `${gameState.knowledge}%`;
+            dayEl.textContent = gameState.day;
+            levelEl.textContent = gameState.level;
+            knowledgeProgressEl.style.width = `${gameState.knowledge}%`;
+        }
+        
+        // Форматирование денег
+        function formatMoney(amount) {
+            return amount.toLocaleString('ru-RU') + ' ₽';
+        }
+        
+        // Действие: Работать
+        function work() {
+            gameState.balance += 100;
+            showMessage("Вы поработали и заработали 100 ₽");
+            updateUI();
+        }
+        
+        // Действие: Показать продукты
+        function showProducts() {
+            gameAreaEl.innerHTML = '<h3>Доступные финансовые продукты</h3>';
+            
+            gameState.availableProducts.forEach(product => {
+                if (!product.purchased) {
+                    const productEl = document.createElement('div');
+                    productEl.className = 'product-card';
+                    productEl.innerHTML = `
+                        <div class="product-name">${product.name}</div>
+                        <div class="product-desc">${product.description}</div>
+                        <div class="product-benefit">
+                            <span>Стоимость: ${formatMoney(product.cost)}</span>
+                            <span>Доход: +${product.income} ₽/день</span>
+                        </div>
+                        <button class="btn" onclick="buyProduct(${product.id})" 
+                                ${gameState.balance < product.cost ? 'disabled' : ''}>
+                            Купить
+                        </button>
+                    `;
+                    gameAreaEl.appendChild(productEl);
+                }
+            });
+            
+            if (gameAreaEl.children.length === 1) {
+                gameAreaEl.innerHTML += '<p>Все продукты приобретены! Переходите на следующий уровень.</p>';
+            }
+        }
+        
+        // Действие: Купить продукт
+        function buyProduct(productId) {
+            const product = gameState.availableProducts.find(p => p.id === productId);
+            
+            if (gameState.balance >= product.cost) {
+                gameState.balance -= product.cost;
+                gameState.income += product.income;
+                gameState.knowledge += product.knowledge;
+                product.purchased = true;
+                
+                showMessage(`Вы приобрели "${product.name}"! Теперь ваш пассивный доход увеличен.`);
+                updateUI();
+                showProducts();
+                
+                // Проверка уровня
+                checkLevelUp();
+            }
+        }
+        
+        // Действие: Учиться
+        function learn() {
+            if (gameState.balance >= 50) {
+                gameState.balance -= 50;
+                gameState.knowledge += 5;
+                
+                showMessage("Вы изучили новые финансовые концепции! Финансовая грамотность повышена.");
+                updateUI();
+                
+                // Проверка уровня
+                checkLevelUp();
+            } else {
+                showMessage("Недостаточно средств для обучения. Поработайте, чтобы заработать деньги.");
+            }
+        }
+        
+        // Действие: Следующий день
+        function nextDay() {
+            gameState.day++;
+            gameState.balance += gameState.income;
+            
+            showMessage(`Наступил новый день! Вы получили ${gameState.income} ₽ пассивного дохода.`);
+            updateUI();
+            
+            // Случайное событие
+            if (Math.random() > 0.7) {
+                randomEvent();
+            }
+        }
+        
+        // Проверка повышения уровня
+        function checkLevelUp() {
+            const newLevel = Math.floor(gameState.knowledge / 20) + 1;
+            
+            if (newLevel > gameState.level) {
+                gameState.level = newLevel;
+                showMessage(`Поздравляем! Вы достигли уровня ${newLevel}. Новые финансовые продукты скоро станут доступны.`);
+                updateUI();
+                
+                // Разблокировка новых продуктов на определенных уровнях
+                if (newLevel >= 2) {
+                    unlockProduct("Программа долгосрочных сбережений");
+                }
+                if (newLevel >= 3) {
+                    unlockProduct("Защита от мошенников");
+                }
+            }
+        }
+        
+        // Разблокировка нового продукта
+        function unlockProduct(productName) {
+            showNotification(`Разблокирован новый продукт: ${productName}`);
+        }
+        
+        // Случайное событие
+        function randomEvent() {
+            const events = [
+                {
+                    message: "Вы получили бонус от партнера Газпромбанка!",
+                    effect: () => { gameState.balance += 200; }
+                },
+                {
+                    message: "Курс финансовой грамотности временно снизился.",
+                    effect: () => { gameState.knowledge = Math.max(5, gameState.knowledge - 3); }
+                },
+                {
+                    message: "Специальное предложение: доходность по вашим вкладам временно повышена!",
+                    effect: () => { gameState.income += 10; }
+                }
+            ];
+            
+            const event = events[Math.floor(Math.random() * events.length)];
+            event.effect();
+            showMessage(event.message);
+            updateUI();
+        }
+        
+        // Показать сообщение в игровой области
+        function showMessage(message) {
+            gameAreaEl.innerHTML = `<p>${message}</p>`;
+        }
+        
+        // Показать уведомление
+        function showNotification(message) {
+            notificationEl.textContent = message;
+            notificationEl.style.display = 'block';
+            setTimeout(() => {
+                notificationEl.style.display = 'none';
+            }, 3000);
+        }
+        
+        // Приветственное сообщение
+        function showWelcomeMessage() {
+            gameAreaEl.innerHTML = `
+                <h3>Добро пожаловать в Финансовый Симулятор!</h3>
+                <p>Ваша цель - повысить финансовую грамотность и создать стабильный пассивный доход.</p>
+                <p>Используйте доступные финансовые продукты Газпромбанка для достижения успеха!</p>
+                <p>Начните с кнопки "Работать", чтобы заработать первые деньги.</p>
+            `;
+        }
+        
+        // Запуск игры
+        initGame();
+    </script>
+</body>
+</html>
